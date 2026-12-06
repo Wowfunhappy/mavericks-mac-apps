@@ -52,13 +52,15 @@
     NSInteger interval = [MyAppSetting(@"CheckInterval") integerValue];
     [_intervalPopUp selectItemAtIndex:(interval >= 3600) ? 3 : (interval >= 300) ? 2 : (interval >= 60) ? 1 : 0];
     [self updateAgent];
+    MyAppRemoveSettingsFileIfEmpty();
 }
 
 #pragma mark - Actions (each takes effect at once)
 
 - (void)intervalChanged:(id)sender {
     NSInteger seconds[] = { 0, 60, 300, 3600 };
-    MyAppSetSetting(@"CheckInterval", @(seconds[[_intervalPopUp indexOfSelectedItem]]));
+    NSInteger chosen = seconds[[_intervalPopUp indexOfSelectedItem]];
+    MyAppSetSetting(@"CheckInterval", chosen ? @(chosen) : nil);       // the "nothing" choice is stored as no value at all
     [self updateAgent];
 }
 
