@@ -244,6 +244,7 @@ Templates in `assets/templates/`:
 | `MVKDrawerController.h/.m` | A drawer that follows the drawer rules, with its View menu item |
 | `MVKPreferencesWindowController.h/.m` | The standard preferences window with a pane toolbar |
 | `icon-blender/` | The app icon rendered with `blender279-cli`: an example scene and its helper library (`icons-and-images.md` section 3). Preferred when `blender279-cli` is installed. |
+| `make-document-icon.m` | The icon for the app's own document type, made from the app icon |
 | `icon3d/` | The app icon rendered with three.js: an example scene, its helper library, three.js, and the render tool |
 | `icon-sheet.m` | Makes the icon preview sheet for either method |
 | `make-icon.m` | 2D fallback for the icon, for a build machine that cannot render the 3D scene |

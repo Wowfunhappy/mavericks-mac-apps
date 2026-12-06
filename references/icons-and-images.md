@@ -155,14 +155,13 @@ Always judge the sheet, never the transparent PNG on its own: a viewer shows tra
 
 **Other pictures.** An app's windows show the user's content and standard controls. Most apps need no picture beyond their icon, and none is added for decoration: no illustration in an empty area, no welcome art, no picture beside a setting.
 
-Render another picture only in these cases, unless the person asks for more:
+Render another picture only in this case, unless the person asks for more:
 
-- the document icon of the app's own file type (section 4), which carries the app icon's object;
 - freestanding full-color icons where the rules already call for them, such as the panes of a preferences window with several panes (section 5), and no system image has the meaning.
 
 Before rendering, look for a system image (section 7), then a bundled glyph (section 8). A toolbar of bezeled black glyphs stays that way; don't turn it into a row of color pictures because rendering them is possible.
 
-When one of the cases applies, write one more scene file beside the icon's and render it by hand; `build.sh` renders only the app icon. Save the result in `Resources`.
+When it applies, write one more scene file beside the icon's and render it by hand; `build.sh` renders only the app icon. Save the result in `Resources`.
 
 ```sh
 # Blender: render a few times larger than needed, then scale down
@@ -182,10 +181,10 @@ Follow the rules for that kind of picture: a freestanding icon is seen straight 
 
 For document-based apps with their own file type.
 
-- A sheet of paper with the top right corner folded down, shown as if floating just above the desktop with a soft shadow.
-- Carries the app icon (or its key element) on the page, so the document is visibly related to the app. Shift the image down-left as needed so the folded corner doesn't hide it.
-- A format badge (for example "TXT"), if wanted, is part of the page, not hanging off its edge: Lucida Grande Bold, black at 66 percent opacity. Sizes: 144 pt on the 1024-pixel image, 72 on 512, 36 on 256, 18 on 128, 9 on 64, 6.5 on 32; illegible squiggle at 16. Truncate a long badge at small sizes without an ellipsis.
-- The same two files as the app icon (section 2), in its own `.iconset` folder in `Resources`, which `build.sh` converts to `.icns`; name it in the document type's `CFBundleTypeIconFile`.
+- The system's blank document page (a sheet with the top right corner folded down) carrying the app icon, so the document is visibly related to the app.
+- A format badge (for example "TXT"), if wanted, sits on the page below the picture: the format's short name in capitals, five letters at most, Lucida Grande Bold, black at 66 percent opacity. Use one when the app has several document types to tell apart; a single type needs none.
+
+**Make it with `assets/templates/make-document-icon.m`; don't draw or render one.** Copy the file to `tools/`, and in `build.sh` set `DOCUMENT_ICON` to the name given in the document type's `CFBundleTypeIconFile` (and `DOCUMENT_BADGE` if wanted). `build.sh` then makes `Resources/<name>.iconset` from the app icon whenever that changes, and converts it to `.icns`. Look at the result once in the Finder: save a document and check its icon at 16 and at 128 points.
 
 For standard file types that the app merely opens (plain text, PNG), you need no document icon.
 

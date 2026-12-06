@@ -51,8 +51,8 @@
 
 	     For a format of your own: delete the Plain Text entry, remove the two comment
 	     markers around the MyApp Document entry, do the same for UTExportedTypeDeclarations
-	     below, and add a document icon (Resources/MyAppDocument.iconset, which build.sh
-	     converts to MyAppDocument.icns). -->
+	     below, copy make-document-icon.m to tools/ and set DOCUMENT_ICON="MyAppDocument"
+	     in build.sh, which then makes the document icon from the app icon. -->
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>

@@ -19,6 +19,8 @@ RES_DIR="Resources"
 BUILD_DIR="build"
 VERSION="$(date +%Y.%m.%d)"       # the build date; put a fixed string here to number versions another way
 BUILD_NUMBER="$(date +%Y%m%d)"
+DOCUMENT_ICON=""                  # for an app with a document type of its own: its CFBundleTypeIconFile, e.g. "MyAppDocument"
+DOCUMENT_BADGE=""                 # optional short format name drawn on that icon, e.g. "NOTE"
 
 APP="$BUILD_DIR/$APP_NAME.app"
 CONTENTS="$APP/Contents"
@@ -102,6 +104,16 @@ fi
 if [ -n "$RENDERED" ] && [ -f tools/icon-sheet.m ]; then
     clang -fobjc-arc -mmacosx-version-min=10.9 -Wall -Wextra -Wno-unused-parameter -framework Cocoa tools/icon-sheet.m -o "$BUILD_DIR/icon-sheet"
     "$BUILD_DIR/icon-sheet" "$ICONSET/icon_512x512@2x.png" "$BUILD_DIR/icon-sheet.png"
+fi
+
+# The document icon: the system's blank document page carrying the app icon.
+if [ -n "$DOCUMENT_ICON" ] && [ -f tools/make-document-icon.m ] && [ -f "$ICONSET/icon_512x512@2x.png" ]; then
+    DOC_ICONSET="$RES_DIR/$DOCUMENT_ICON.iconset"
+    if [ ! -f "$DOC_ICONSET/icon_512x512.png" ] || [ "$ICONSET/icon_512x512@2x.png" -nt "$DOC_ICONSET/icon_512x512.png" ] \
+            || [ tools/make-document-icon.m -nt "$DOC_ICONSET/icon_512x512.png" ] || [ build.sh -nt "$DOC_ICONSET/icon_512x512.png" ]; then
+        clang -fobjc-arc -mmacosx-version-min=10.9 -Wall -Wextra -Wno-unused-parameter -framework Cocoa tools/make-document-icon.m -o "$BUILD_DIR/make-document-icon"
+        "$BUILD_DIR/make-document-icon" "$ICONSET/icon_512x512@2x.png" "$DOC_ICONSET" $DOCUMENT_BADGE
+    fi
 fi
 
 # --- Resources -------------------------------------------------------------------
