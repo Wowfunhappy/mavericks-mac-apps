@@ -133,6 +133,7 @@ When a control sits in the middle of a sentence ("Check for updates every [7] da
 - A few words saying what the control does, starting with a verb: "Add or remove a language from the list".
 - About 60 to 75 characters at most; one idea.
 - Don't name the control, don't describe neighboring controls or a wider task, and don't tag standard window parts.
+- Say what the control does for the user, never how the app does it or when it applies: "Share the selected note", not "Uploads the note in the background and copies a link when the upload finishes".
 - May differ by state.
 - Give one to every toolbar item and every image-only control.
 
@@ -143,7 +144,7 @@ Less text is better. Most controls need a label and nothing else; a sentence of 
 - Add one only when the user cannot choose correctly without it and the label cannot be reworded to say it. Typical case: a checkbox whose short title cannot carry a consequence the user must know. In General preferences, "Close windows when quitting an application" earns the line "When selected, open documents and windows will not be restored when you re-open an application."
 - One sentence, about what the setting does for the user. Never describe edge cases, exceptions, timing details, how the feature is implemented, or anything the user will see for themselves the first time they use it. Wrong, under a checkbox that turns on a time limit: "The timer runs only while the window is in front. If you are still typing when time runs out, the app waits for you to finish." If the behavior is right, nobody needs to be told; they find it by using it.
 - Having built a behavior is not a reason to describe it. Care spent on edge cases shows in the app behaving well, not in text.
-- The same goes for instructions and introductions in windows ("Use this window to…", "Select an item to…"), repeated hints, and tooltips that restate a label.
+- The same goes for instructions and introductions in windows ("Use this window to…", "Select an item to…"), and repeated hints.
 - Status text is for something the user is waiting on or must deal with: progress ("Checking for new software…"), a failure. Never report that things are normal ("Ready", "Running", "Connected", "Up to date", "Starts when you log in"), and never report on the app's own machinery (processes, helpers, caches, files it keeps).
 - An empty area gets at most a few gray words naming the state, as Mail shows "No Message Selected". No instructions for filling it ("Click + to add your first item").
 - No welcome window, tour or first-run tips. The app opens ready to use.
