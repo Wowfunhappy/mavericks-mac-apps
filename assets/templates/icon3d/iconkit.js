@@ -206,3 +206,30 @@ IK.renderIcon = function (build) {
   window.webkit.messageHandlers.save.postMessage({ name: "icon_512x512.png", data: half.toDataURL("image/png") });
   window.webkit.messageHandlers.done.postMessage("");
 };
+
+// Renders any other picture the same way and saves it under the given file name at each of the
+// given pixel sizes, for example IK.renderImage(build, { "General.png": 32, "General@2x.png": 64 }).
+IK.renderImage = function (build, files) {
+  var renderer = IK.makeRenderer(), px = 1024;
+  renderer.setSize(px * 2, px * 2, false);
+  var made = build(renderer);
+  renderer.render(made.scene, made.camera);
+  var canvas = document.createElement("canvas"); canvas.width = px; canvas.height = px;
+  canvas.getContext("2d").drawImage(renderer.domElement, 0, 0, px * 2, px * 2, 0, 0, px, px);
+  IK.finishShadow(canvas);
+  Object.keys(files).forEach(function (name) {
+    var cur = canvas, size = files[name];
+    while (cur.width / 2 >= size) {                       // halve step by step for a clean reduction
+      var half = document.createElement("canvas"); half.width = cur.width / 2; half.height = cur.width / 2;
+      half.getContext("2d").drawImage(cur, 0, 0, cur.width, cur.width, 0, 0, half.width, half.width);
+      cur = half;
+    }
+    if (cur.width !== size) {
+      var out = document.createElement("canvas"); out.width = size; out.height = size;
+      out.getContext("2d").drawImage(cur, 0, 0, cur.width, cur.width, 0, 0, size, size);
+      cur = out;
+    }
+    window.webkit.messageHandlers.save.postMessage({ name: name, data: cur.toDataURL("image/png") });
+  });
+  window.webkit.messageHandlers.done.postMessage("");
+};

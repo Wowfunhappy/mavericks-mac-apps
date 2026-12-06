@@ -153,6 +153,31 @@ Always judge the sheet, never the transparent PNG on its own: a viewer shows tra
 
 **2D fallback.** Where the build machine has neither renderer, copy `assets/templates/make-icon.m` and `icon-sheet.m` to `tools/` instead and replace the body of `DrawIcon()` with the app's object, drawn with `NSBezierPath`, `NSGradient` and `NSShadow` on a 512-point canvas. `build.sh` runs it the same way. The result is flatter; keep the shapes bold.
 
+**Other pictures.** An app's windows show the user's content and standard controls. Most apps need no picture beyond their icon, and none is added for decoration: no illustration in an empty area, no welcome art, no picture beside a setting.
+
+Render another picture only in these cases, unless the person asks for more:
+
+- the document icon of the app's own file type (section 4), which carries the app icon's object;
+- freestanding full-color icons where the rules already call for them, such as the panes of a preferences window with several panes (section 5), and no system image has the meaning.
+
+Before rendering, look for a system image (section 7), then a bundled glyph (section 8). A toolbar of bezeled black glyphs stays that way; don't turn it into a row of color pictures because rendering them is possible.
+
+When one of the cases applies, write one more scene file beside the icon's and render it by hand; `build.sh` renders only the app icon. Save the result in `Resources`.
+
+```sh
+# Blender: render a few times larger than needed, then scale down
+blender279-cli --python tools/general-scene.py -- "$PWD/build/General.png" 256 200
+sips -z 64 64 build/General.png --out Resources/General@2x.png
+sips -z 32 32 build/General.png --out Resources/General.png
+```
+
+```js
+// three.js: end the scene file with this in place of IK.renderIcon, and run build/render-scene tools/general-scene.html Resources
+IK.renderImage(build, { "General.png": 32, "General@2x.png": 64 });
+```
+
+Follow the rules for that kind of picture: a freestanding icon is seen straight on, not from the app icon's raised viewpoint, and a set shares one scale, viewpoint and light. Look at each result at its real size before using it; a scene that reads at 512 points is often mush at 32, and needs fewer, larger parts.
+
 ## 4. Document icons
 
 For document-based apps with their own file type.
