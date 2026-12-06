@@ -1,8 +1,19 @@
 # mavericks-mac-apps
 
-A skill that teaches a coding agent to design and build native Mac apps for OS X 10.9 Mavericks: apps that look and behave like the ones Apple shipped with the system, built with the Xcode command line tools alone (no Xcode, no Interface Builder).
+Language models are good at building small apps and utilities, but they usually create ugly and boring web pages. What if we taught them to create (relatively) well-designed apps for OS X 10.9 Mavericks instead? This skill was created from Apple's [OS X Human Interface Guidelines from October 2013](https://github.com/gingerbeardman/apple-human-interface-guidelines/blob/main/2013%20OS%20X%20Human%20Interface%20Guidelines.pdf), with a small number of purposeful differences:
 
-A skill is a folder of instructions and files that an agent such as Claude Code loads when a task calls for it. This repository is that folder.
+- Agents are not discouraged from using side drawers. Side drawers are fun and whimsical!
+- Software meant to be left running in the background should be built as a Preference Pane, not an app.
+
+If [blender279-cli](https://github.com/Wowfunhappy/mavericks-mac-apps/releases/tag/blender279-cli-2.79b) is installed, the agent will use Blender to create an app icon. Alternately, it can also use three.js if a modern WebKit is installed.
+
+The skill is intended to be used with the Xcode command line tools rather than the full Xcode app, for two reasons:
+- Agents have trouble using the GUI interface builder and/or hand-writing nib files. It's better to just have them build UIs programmatically.
+- I don't like Xcode and do not want to install it.
+
+---
+
+**Everything below this point was written by a language model.** Take it away, Claude:
 
 ## Install
 
