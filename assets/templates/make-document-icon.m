@@ -69,6 +69,9 @@ static NSBitmapImageRep *Draw(NSImage *page, NSImage *appIcon, NSString *badge, 
     // The app's picture: in the upper part of the page above a badge, otherwise centered on the
     // page, a little low so the folded corner stays clear.
     NSRect picture = [badge length] ? NSMakeRect(252, 300, 520, 520) : NSMakeRect(232, 236, 560, 560);
+    // At 16 pixels there is no badge and little room: as on the system's own document icons, the
+    // picture is larger there and sits in the lower part of the page, under the fold.
+    if (pixels <= 16) picture = NSMakeRect(192, 84, 640, 640);
     picture = ReducedTo(appIcon, pixels, &appIcon, picture);
     [appIcon drawInRect:picture fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1];
 
