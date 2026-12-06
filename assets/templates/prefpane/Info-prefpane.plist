@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Info.plist of the PREFERENCE PANE. Copy to Info.plist and replace MyApp / com.example. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>MyApp</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.example.MyApp.prefpane</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>MyApp</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>10.9</string>
+	<!-- The NSPreferencePane subclass. -->
+	<key>NSPrincipalClass</key>
+	<string>MyAppPane</string>
+	<!-- The 32-point icon and the name shown under it in System Preferences (one or two short words). -->
+	<key>NSPrefPaneIconFile</key>
+	<string>MyApp.png</string>
+	<key>NSPrefPaneIconLabel</key>
+	<string>MyApp</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © Your Name. All rights reserved.</string>
+</dict>
+</plist>

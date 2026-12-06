@@ -1,0 +1,13 @@
+Some images in this application come from two open-source projects and are
+used under the GNU General Public License.
+
+Transmission 3.00 (https://github.com/transmission/transmission)
+  Copyright 2005-2020 by the respective authors. Mac OS X images by Rick
+  Patrick; Turtle image by Dean Ostetto; Retina images by James "Kibo" Parry.
+  Licensed under the GNU GPL, version 2 or version 3.
+
+CotEditor 1.5.4 (https://github.com/coteditor/CotEditor)
+  Copyright (c) 2005-2009 nakamuxu; (c) 2011, 2014 usami-k; (c) 2014 1024jp.
+  Licensed under the GNU GPL, version 2.
+
+The full text of the license is in GPL-2.0.txt.

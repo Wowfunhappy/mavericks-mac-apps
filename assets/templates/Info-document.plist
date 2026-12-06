@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Info.plist for a DOCUMENT-BASED app. Copy to Info.plist and replace MyApp / com.example / the type details. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>MyApp</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.example.MyApp</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>MyApp</string>
+	<key>CFBundleDisplayName</key>
+	<string>MyApp</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>10.9</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © Your Name. All rights reserved.</string>
+
+	<!-- Lets the system quit the app quietly once its last window is closed and the user has moved on.
+	     Keep these only if everything the app saves goes through NSDocument or NSUserDefaults. -->
+	<key>NSSupportsAutomaticTermination</key>
+	<true/>
+	<key>NSSupportsSuddenTermination</key>
+	<true/>
+
+	<!-- One entry per kind of document. NSDocumentClass is the NSDocument subclass.
+
+	     This example edits plain text, a standard type the system already knows.
+	     Prefer standard types (public.plain-text, public.rtf, public.png, public.jpeg,
+	     com.adobe.pdf, public.comma-separated-values-text ...).
+
+	     For a format of your own: delete the Plain Text entry, remove the two comment
+	     markers around the MyApp Document entry, do the same for UTExportedTypeDeclarations
+	     below, and add a document icon (Resources/MyAppDocument.iconset, which build.sh
+	     converts to MyAppDocument.icns). -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Plain Text Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>NSDocumentClass</key>
+			<string>Document</string>
+		</dict>
+		<!--
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>MyApp Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.example.myapp.document</string>
+			</array>
+			<key>CFBundleTypeIconFile</key>
+			<string>MyAppDocument</string>
+			<key>NSDocumentClass</key>
+			<string>Document</string>
+		</dict>
+		-->
+	</array>
+
+	<!--
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.example.myapp.document</string>
+			<key>UTTypeDescription</key>
+			<string>MyApp Document</string>
+			<key>UTTypeIconFile</key>
+			<string>MyAppDocument</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.content</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>myappdoc</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	-->
+</dict>
+</plist>

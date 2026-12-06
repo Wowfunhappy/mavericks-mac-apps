@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><script src="three.min.js"></script><script src="iconkit.js"></script></head>
+<body>
+<script>
+// Example scene: a yellow legal pad with a pencil lying across it.
+// It shows the method (see references/icons-and-images.md section 3). Model your own app's object;
+// do not ship this one unless the app really is a notepad.
+
+var W = 2.0, D = 2.7, STACK = 0.16, BACK = 0.03, BIND = 0.40;
+var TOP = BACK + STACK;
+
+// The ruled page, drawn in pad units (x 0..W, y 0..D from the binding end).
+function pageTexture(written) {
+  return IK.texture(1024, 1024, function (g, w, h) {
+    g.scale(w / W, h / D);
+    var grad = g.createLinearGradient(0, 0, 0, D);
+    grad.addColorStop(0, "#fff394"); grad.addColorStop(0.6, "#fbe86c"); grad.addColorStop(1, "#f3d752");
+    g.fillStyle = grad; g.fillRect(0, 0, W, D);
+    var spacing = 0.132, width = 0.012;
+    g.strokeStyle = "rgba(70,120,190,0.75)"; g.lineWidth = width;
+    var first = BIND + spacing * 1.5, lines = [];
+    for (var y = first; y < D - 0.05; y += spacing) { lines.push(y); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.strokeStyle = "rgba(215,60,60,0.8)"; g.lineWidth = 0.012;
+    [0.30, 0.335].forEach(function (x) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, D); g.stroke(); });
+    if (written) {
+      var rnd = IK.random(7);
+      g.strokeStyle = "rgba(62,62,70,0.82)"; g.lineWidth = 0.013; g.lineJoin = "round"; g.lineCap = "round";
+      for (var i = 0; i < lines.length && i < 11; i++) {
+        var x = 0.42 + (i === 0 || i === 6 ? 0.12 : 0), end = (i === 5 || i === 10) ? 0.9 + rnd() * 0.5 : W - 0.12 - rnd() * 0.2;
+        while (x < end - 0.1) {
+          var len = 0.09 + rnd() * 0.26, n = Math.max(2, Math.round(len / 0.03)), base = lines[i] - 0.012;
+          g.beginPath(); g.moveTo(x, base);
+          for (var k = 1; k <= n; k++) {
+            var xx = x + len * k / n, tall = rnd() < 0.2 ? 0.095 : 0.035 + rnd() * 0.025;
+            g.quadraticCurveTo(xx - len / n * 0.7, base - tall * 1.6, xx, base - (rnd() < 0.15 ? -0.012 : 0.004));
+          }
+          g.stroke();
+          x += len + 0.06;
+        }
+      }
+    }
+  });
+}
+
+// The edge of the paper stack: thin sheets seen from the side.
+function stackTexture() {
+  return IK.texture(64, 64, function (g, w, h) {
+    g.fillStyle = "#e9d062"; g.fillRect(0, 0, w, h);
+    var rnd = IK.random(3);
+    for (var y = 0; y < h; y += 2) { g.fillStyle = "rgba(120,95,20," + (0.10 + rnd() * 0.22) + ")"; g.fillRect(0, y, w, 1); }
+  });
+}
+
+// A box whose long edges along X are rounded: the binding strip.
+function bindingGeometry(length, depth, height, radius) {
+  var s = new THREE.Shape(), hd = depth / 2;
+  s.moveTo(-hd, 0); s.lineTo(hd, 0); s.lineTo(hd, height - radius);
+  s.quadraticCurveTo(hd, height, hd - radius, height); s.lineTo(-hd + radius, height);
+  s.quadraticCurveTo(-hd, height, -hd, height - radius); s.lineTo(-hd, 0);
+  var geo = new THREE.ExtrudeGeometry(s, { depth: length, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 8 });
+  geo.translate(0, 0, -length / 2); geo.rotateY(Math.PI / 2);
+  return geo;
+}
+
+// The top sheet, with the corner nearest the viewer's right hand lifting off the pad.
+function sheetGeometry(curl) {
+  var geo = new THREE.PlaneGeometry(W, D, 64, 64); geo.rotateX(-Math.PI / 2);
+  if (curl > 0) {
+    var p = geo.attributes.position, n = Math.SQRT1_2, reach = curl, radius = 0.42;
+    for (var i = 0; i < p.count; i++) {
+      var x = p.getX(i), z = p.getZ(i);
+      var q = ((x - W / 2) * n + (z - D / 2) * n) + reach;
+      if (q > 0) {
+        var a = q / radius, back = radius * Math.sin(a) - q;
+        p.setXYZ(i, x + back * n, radius * (1 - Math.cos(a)), z + back * n);
+      }
+    }
+    geo.computeVertexNormals();
+  }
+  return geo;
+}
+
+function lathe(points, segments) {
+  return new THREE.LatheGeometry(points.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), segments || 32);
+}
+
+// A pencil along +Y from the eraser end (y = 0) to the point (y = length).
+function pencil(length, r) {
+  var group = new THREE.Group();
+  var eraser = 0.17, ferrule = 0.27, cone = r * 3.4, lead = cone * 0.3;
+  var body = length - eraser - ferrule - cone;
+  function add(geo, mat, y) { var m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; m.receiveShadow = true; group.add(m); return m; }
+
+  add(lathe([[0, 0], [r * 0.7, 0], [r * 0.93, r * 0.25], [r * 0.93, eraser + 0.02]], 24),
+    new THREE.MeshStandardMaterial({ color: IK.color(0xe8898c), roughness: 0.95, map: IK.noiseTexture(64, 240, 240, 240, 14, 5) }), 0);
+
+  var ridges = [[r * 0.98, 0]], steps = 12;
+  for (var i = 0; i <= steps; i++) {
+    var t = i / steps, bump = (i === 2 || i === 4 || i === 8 || i === 10) ? 0.012 : 0;
+    ridges.push([r * 1.04 + bump, t * ferrule]);
+  }
+  ridges.push([r * 0.98, ferrule]);
+  add(lathe(ridges, 32), new THREE.MeshStandardMaterial({ color: IK.color(0xd9dadc), metalness: 1, roughness: 0.28 }), eraser);
+
+  var paint = new THREE.MeshPhysicalMaterial({ color: IK.color(0x0b3690), roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.6, flatShading: true });
+  var bodyGeo = new THREE.CylinderGeometry(r, r, body, 6, 1, true); bodyGeo.translate(0, body / 2, 0);
+  add(bodyGeo, paint, eraser + ferrule);
+
+  var wood = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, map: IK.noiseTexture(64, 226, 186, 138, 10, 9, 8) });
+  var rw = r * 0.94, rl = rw * 0.3;
+  add(lathe([[rw, 0], [rl, cone - lead]], 32), wood, eraser + ferrule + body);
+  add(lathe([[rl, 0], [0.004, lead]], 24), new THREE.MeshStandardMaterial({ color: IK.color(0x3a3b40), metalness: 0.5, roughness: 0.45 }), eraser + ferrule + body + cone - lead);
+  return group;
+}
+
+var environment = null;
+
+function build(renderer) {
+  if (!environment) environment = IK.environment(renderer);
+  var scene = new THREE.Scene(); scene.environment = environment;
+  var pad = new THREE.Group(); scene.add(pad);
+  function add(geo, mat, x, y, z) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; pad.add(m); return m; }
+
+  // Cardboard back.
+  add(new THREE.BoxGeometry(W + 0.03, BACK, D + 0.03), new THREE.MeshStandardMaterial({ color: IK.color(0x8b7355), roughness: 0.95 }), 0, BACK / 2, 0);
+
+  // Paper stack: ruled top, striped edges.
+  var edge = stackTexture(); edge.wrapS = edge.wrapT = THREE.RepeatWrapping; edge.repeat.set(1, 0.4);
+  var edgeMat = new THREE.MeshStandardMaterial({ map: edge, roughness: 0.9, envMapIntensity: 0.3 });
+  var paperOpts = { roughness: 0.92, envMapIntensity: 0.25, side: THREE.DoubleSide };
+  var under = new THREE.MeshStandardMaterial(paperOpts); under.map = pageTexture(false);
+  add(new THREE.BoxGeometry(W, STACK, D), [edgeMat, edgeMat, under, edgeMat, edgeMat, edgeMat], 0, BACK + STACK / 2, 0);
+
+  // Top sheet.
+  var sheetMat = new THREE.MeshStandardMaterial(paperOpts); sheetMat.map = pageTexture(true);
+  sheetMat.shadowSide = THREE.DoubleSide;
+  add(sheetGeometry(0.5), sheetMat, 0, TOP + 0.004, 0);
+
+  // Binding strip across the far end.
+  var bindH = STACK + BACK + 0.035;
+  var leather = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, envMapIntensity: 0.5, map: IK.noiseTexture(128, 104, 58, 34, 12, 11) });
+  leather.map.wrapS = leather.map.wrapT = THREE.RepeatWrapping; leather.map.repeat.set(3, 3);
+  add(bindingGeometry(W + 0.05, BIND, bindH, 0.05), leather, 0, 0, -D / 2 + BIND / 2 - 0.02);
+  var steel = new THREE.MeshStandardMaterial({ color: IK.color(0xcfd2d6), metalness: 1, roughness: 0.3 });
+  [-0.55, 0.55].forEach(function (x) { add(new THREE.BoxGeometry(0.22, 0.012, 0.022), steel, x, bindH + 0.014, -D / 2 + BIND / 2 - 0.02); });
+
+  // Pencil lying across the page, point toward the lower left.
+  var r = 0.088, len = 2.95;
+  var pen = pencil(len, r);
+  var lay = new THREE.Group(); lay.add(pen); pen.rotation.z = Math.PI / 2; pen.position.x = len / 2;
+  var layAngle = 40 * Math.PI / 180;
+  lay.rotation.y = layAngle;
+  lay.position.set(0.16, TOP + 0.004 + r * 0.866, 0.25);
+  pad.add(lay);
+
+  pad.rotation.y = 9 * Math.PI / 180;
+
+  var turn = pad.rotation.y, c = Math.cos(turn), sn = Math.sin(turn);
+  var px0 = lay.position.x * c + lay.position.z * sn, pz0 = -lay.position.x * sn + lay.position.z * c;
+  scene.add(IK.groundShadow(3, function (x, z) {
+    return Math.min(IK.rectDistance(x, z, 0, 0, W / 2, D / 2, turn), IK.rectDistance(x, z, px0, pz0, len / 2, r, turn + layAngle));
+  }, [{ inside: 0.04, blur: 0.09, opacity: 0.55 }, { inside: 0.10, blur: 0.16, opacity: 0.3 }]));
+
+  IK.addLights(scene, 2.6, { fill: 0.3, key: 0.95 });
+  var camera = IK.camera(52, 12, new THREE.Vector3(0, 0, 0), 18);
+  IK.frame(camera, [pad]);
+  return { scene: scene, camera: camera };
+}
+
+IK.renderIcon(build);
+</script>
+</body>
+</html>
