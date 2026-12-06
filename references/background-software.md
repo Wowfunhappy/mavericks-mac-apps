@@ -11,7 +11,7 @@ Contents
 
 ## 1. When this applies
 
-An app has a window the user works in. Some software has none: it remaps keys, syncs a folder, watches for something, downloads on a schedule. The user's whole interaction with it is switching it on and changing its settings. That is not an app. Build it as:
+An app has a window the user works in. Some software has none: it remaps keys, syncs a folder, watches for something, downloads on a schedule. The user's whole interaction with it is choosing its settings. That is not an app. Build it as:
 
 - a **background agent** that does the work, with no Dock icon, no menu bar and no window, and
 - a **preference pane** in System Preferences, which is its entire user interface.
@@ -41,27 +41,28 @@ MyApp.prefPane/                       installed in ~/Library/PreferencePanes
       MyApp.png, MyApp@2x.png         the 32-point icon shown in System Preferences
 ```
 
-Templates, in `assets/templates/prefpane/`: `MyAppPane.h/.m`, `MyAppAgent.m`, `MyAppShared.h`, `Info-prefpane.plist`, `Info-agent.plist`, `build.sh`. They form a complete working example: an Enable checkbox that starts and stops the agent, and one setting that reaches the running agent the moment it changes.
+Templates, in `assets/templates/prefpane/`: `MyAppPane.h/.m`, `MyAppAgent.m`, `MyAppShared.h`, `Info-prefpane.plist`, `Info-agent.plist`, `build.sh`. They form a complete working example: one setting that reaches the running agent the moment it changes, and an agent that runs only while that setting gives it something to do.
 
 ## 3. Rules for the pane
 
 - **It lives in System Preferences**, in the Other row, under a 32-point icon and a label of one or two short words (`NSPrefPaneIconFile`, `NSPrefPaneIconLabel`). The label is the product's name, not "Settings" or "Preferences".
 - **668 points wide, always.** The height is whatever the content needs; System Preferences resizes its window to fit. Don't make the pane taller than about 600 points; use a tab view for more.
 - **Changes take effect at once.** No OK, Apply, Save or Cancel. The window's close button and Show All are how the user leaves.
-- **The first control is the on/off state**: a checkbox ("Enable MyApp"), with a line of small text under it saying what is true now ("MyApp is running and starts when you log in."). Dim the settings that mean nothing while it is off.
+- **The pane shows settings and nothing about the agent.** No "Enable MyApp" checkbox, no Start or Stop button, no "running" or "starts at login" status text. The user chooses what they want done; that there is a process doing it is not their concern. Every setting is phrased as what happens ("Back button: Mission Control"), and each has a choice that means nothing happens (None, Never, an empty list) where that makes sense.
+- **The agent runs exactly when the settings give it something to do.** After every change the pane works out whether any setting calls for the agent, and installs or removes it to match (`-settingsNeedAgent` and `-updateAgent` in the template). With every setting at its "nothing" choice, nothing is running and nothing starts at login. A freshly installed pane starts with nothing running until the user chooses something.
 - **Layout** as in an app's preferences window (`windows.md` section 12): regular-size controls, labels right-aligned in one column ending in colons, controls left-aligned in the next, 20-point margins, groups separated by space or a separator line. Use `MVKControls`.
 - **No windows of its own.** Use a sheet on the System Preferences window for a question (`[[[self mainView] window] beginSheet:…]`), the standard Open panel for choosing files.
 - **Help button** at the bottom right if there is help.
-- If the product can be removed, the pane does not need an Uninstall button: removing the pane from System Preferences (Control-click > Remove) is the system's way. Turning the checkbox off must leave nothing running.
+- If the product can be removed, the pane does not need an Uninstall button: removing the pane from System Preferences (Control-click > Remove) is the system's way. Setting everything back to its "nothing" choice must leave nothing running.
 
 ## 4. Rules for the agent
 
 - **Invisible.** `LSBackgroundOnly` in its `Info.plist`. It never opens a window, never shows a menu bar, never appears in the Dock or the app switcher.
-- **Started and stopped by launchd**, through a job file in `~/Library/LaunchAgents` that the pane writes when the user turns it on and deletes when they turn it off. It then also starts at login. Never add a login item, and never have the agent relaunch itself.
+- **Started and stopped by launchd**, through a job file in `~/Library/LaunchAgents` that the pane writes when the settings first call for the agent and deletes when they stop calling for it. While the job exists the agent also starts at login. Never add a login item, and never have the agent relaunch itself.
 - **Tells the user things with Notification Center** (`NSUserNotification`), sparingly, for events they would want to know about. If something needs a decision, the notification says so and the pane is where it gets resolved. No alerts or windows from the agent.
 - **Reads its settings when told to.** It applies a changed setting immediately; the user must never have to restart anything.
 - **Quiet and light.** No polling loops; use timers, file-system events, or event taps. Log problems with `NSLog`, not to a window.
-- **Exits cleanly** when launchd stops it (SIGTERM).
+- **Exits cleanly** when launchd stops it (SIGTERM), and by itself if it finds its settings leave it nothing to do.
 
 ## 5. Project layout and building
 
@@ -90,14 +91,14 @@ for f in src/MyApp* agent/MyApp*; do mv "$f" "$(echo "$f" | sed 's/MyApp/Beacon/
 Then replace `com.example` with the real identifier prefix in the same files.
 
 - `./build.sh` compiles the pane with `-bundle` and `-framework PreferencePanes`, compiles the agent as an ordinary executable, and assembles the bundle.
-- `./build.sh install` quits System Preferences, copies the pane to `~/Library/PreferencePanes`, restarts the agent if it was on, and opens the pane.
+- `./build.sh install` quits System Preferences, copies the pane to `~/Library/PreferencePanes`, restarts the agent if it was running, and opens the pane.
 - `./build.sh uninstall` stops the agent and removes the pane, the launchd job and the settings.
 
 Facts that differ from building an app:
 
 - **Class names are global inside System Preferences.** Every pane is loaded into the same process. Start every Objective-C class name in the pane with the product's name (`BeaconPane`, `BeaconRuleCell`). Don't add `MVKMainMenu`, `MVKDrawerController` or `MVKPreferencesWindowController` to a pane; `MVKControls` is safe because it defines functions, not classes.
 - **No nib**: override `-loadMainView`, build the view, call `setMainView:` and return it. Set `setInitialKeyView:` to the first control.
-- **`-willSelect`** runs each time the pane is opened; refresh the controls from the stored settings and the agent's real state there. **`-didUnselect`** runs when the user leaves.
+- **`-willSelect`** runs each time the pane is opened; refresh the controls from the stored settings there, and call `-updateAgent` so the launchd job matches them. **`-didUnselect`** runs when the user leaves.
 - **Never use `NSUserDefaults` in the pane.** There it is System Preferences' own domain. Use the functions in `MyAppShared.h`, which read and write the product's own domain with `CFPreferences`.
 - **A pane cannot be reloaded.** After rebuilding, System Preferences must quit before the new code is used; `./build.sh install` does that.
 - **The agent keeps running the previous build** until its job is reloaded; `./build.sh install` does that too.
@@ -109,20 +110,19 @@ Facts that differ from building an app:
 |---|---|
 | Settings both parts can read | One `CFPreferences` domain: `MyAppSetting(key)`, `MyAppSetSetting(key, value)` |
 | Pane tells the agent a setting changed | `MyAppSetSetting` posts a Darwin notification (`CFNotificationCenterGetDarwinNotifyCenter`); the agent observes it and calls `-readSettings` |
-| Pane turns the agent on | Writes `~/Library/LaunchAgents/<label>.plist` (with the agent's real path, `RunAtLoad`, and `KeepAlive` on crash only) and runs `launchctl load` |
-| Pane turns the agent off | `launchctl unload`, then deletes the job file |
-| Pane shows whether the agent is on | The job file exists |
+| The settings call for the agent | `-updateAgent` writes `~/Library/LaunchAgents/<label>.plist` (with the agent's real path, `RunAtLoad`, and `KeepAlive` on crash only) and runs `launchctl load`, which starts it now and at each login |
+| The settings stop calling for it | `-updateAgent` runs `launchctl unload`, then deletes the job file |
 | Agent tells the pane something (live status) | A second Darwin notification in the other direction, observed between `-willSelect` and `-didUnselect`. Darwin notifications carry no data: put the data in the settings domain first. |
 
 ## 7. Installing, testing, troubleshooting
 
-Verification routine: zero warnings; `./build.sh install`; a screenshot of the pane (nothing clipped, 668 wide, on/off first); turn it on and confirm the job and the process exist; change a setting and confirm the agent reacted; turn it off and confirm both are gone; `./build.sh uninstall` when finished testing on someone else's machine.
+Verification routine: zero warnings; `./build.sh install`; a screenshot of the pane (nothing clipped, 668 wide, no on/off switch or status text); with every setting at its "nothing" choice confirm no job and no process exist; choose a setting that needs the agent and confirm both appear; change a setting and confirm the agent reacted; set everything back and confirm both are gone; `./build.sh uninstall` when finished testing on someone else's machine.
 
 | Do this | With |
 |---|---|
 | See the pane's window size and take its picture | `osascript -e 'tell application "System Events" to tell process "System Preferences" to get {position, size} of window 1'`, then `screencapture -x -R<x,y,w,h> shot.png` |
-| Operate a control without the mouse | `osascript -e 'tell application "System Events" to tell process "System Preferences" to click checkbox "Enable MyApp" of window 1'` |
-| Is the agent on? | `launchctl list \| grep com.example.MyApp`; `pgrep -lf MyAppAgent` |
+| Operate a control without the mouse | `osascript -e 'tell application "System Events" to tell process "System Preferences" to click checkbox "Show in menu bar" of window 1'` |
+| Is the agent running? | `launchctl list \| grep com.example.MyApp`; `pgrep -lf MyAppAgent` |
 | Read the agent's log | `grep MyAppAgent /var/log/system.log \| tail` |
 | Read the stored settings | `defaults read com.example.MyApp` |
 | See why the pane failed to load | `grep "System Preferences" /var/log/system.log \| tail` |

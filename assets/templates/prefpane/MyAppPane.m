@@ -2,10 +2,11 @@
 //  MyAppPane.m
 //  See MyAppPane.h. The pane is built in code: -loadMainView replaces the nib.
 //
-//  The pane does two jobs: it shows the settings (each one takes effect at once;
-//  a pane has no OK, Apply or Save button), and it turns the background agent on
-//  and off. "On" means a launchd job in ~/Library/LaunchAgents, so the agent also
-//  starts at every login; "off" removes the job.
+//  The pane shows the settings; each one takes effect at once (a pane has no OK,
+//  Apply or Save button). Its controls are settings only; whether the agent runs
+//  follows from them. The agent runs exactly when the settings give it something
+//  to do: after every change the pane works that out (-settingsNeedAgent) and
+//  installs or removes the launchd job in ~/Library/LaunchAgents to match.
 //
 
 #import "MyAppPane.h"
@@ -13,8 +14,6 @@
 #import "MVKControls.h"
 
 @implementation MyAppPane {
-    NSButton *_enableCheckbox;
-    NSTextField *_statusLabel;
     NSPopUpButton *_intervalPopUp;      // an example setting; replace with your own
 }
 
@@ -25,22 +24,14 @@
 - (NSView *)loadMainView {
     NSView *view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 668, 200)];
 
-    _enableCheckbox = MVKCheckbox(@"Enable MyApp", self, @selector(enableChanged:));
-    _statusLabel = MVKSmallLabel(@"");
-    [_statusLabel setTextColor:[NSColor disabledControlTextColor]];
-    NSBox *line = MVKSeparatorLine();
-    NSTextField *intervalLabel = MVKLabel(@"Check every:");
+    NSTextField *intervalLabel = MVKLabel(@"Check for changes:");
     [intervalLabel setAlignment:NSRightTextAlignment];
-    _intervalPopUp = MVKPopUp(@[ @"Minute", @"5 Minutes", @"Hour" ], self, @selector(intervalChanged:));
+    _intervalPopUp = MVKPopUp(@[ @"Never", @"Every Minute", @"Every 5 Minutes", @"Every Hour" ], self, @selector(intervalChanged:));
 
-    for (NSView *subview in @[ _enableCheckbox, _statusLabel, line, intervalLabel, _intervalPopUp ]) [view addSubview:subview];
-    NSDictionary *views = @{ @"enable": _enableCheckbox, @"status": _statusLabel, @"line": line,
-                             @"intervalLabel": intervalLabel, @"interval": _intervalPopUp };
-    NSArray *formats = @[ @"H:|-(60)-[enable]-(>=20)-|",
-                          @"H:|-(78)-[status]-(>=20)-|",
-                          @"H:|-[line]-|",
-                          @"H:|-(60)-[intervalLabel(140)]-[interval]-(>=20)-|",
-                          @"V:|-[enable]-(4)-[status]-(16)-[line]-(16)-[interval]-(>=20)-|" ];
+    for (NSView *subview in @[ intervalLabel, _intervalPopUp ]) [view addSubview:subview];
+    NSDictionary *views = @{ @"intervalLabel": intervalLabel, @"interval": _intervalPopUp };
+    NSArray *formats = @[ @"H:|-(60)-[intervalLabel(160)]-[interval]-(>=20)-|",
+                          @"V:|-[interval]-(>=20)-|" ];
     for (NSString *format in formats) {
         [view addConstraints:[NSLayoutConstraint constraintsWithVisualFormat:format options:0 metrics:nil views:views]];
     }
@@ -52,34 +43,23 @@
     [view setFrame:frame];
 
     [self setMainView:view];
-    [self setInitialKeyView:_enableCheckbox];
+    [self setInitialKeyView:_intervalPopUp];
     return view;
 }
 
-// Called each time the user opens the pane: show the current state.
+// Called each time the user opens the pane: show the stored settings.
 - (void)willSelect {
     NSInteger interval = [MyAppSetting(@"CheckInterval") integerValue];
-    [_intervalPopUp selectItemAtIndex:(interval >= 3600) ? 2 : (interval >= 300) ? 1 : 0];
-    [self showAgentState];
-}
-
-- (void)showAgentState {
-    BOOL enabled = [self isAgentEnabled];
-    [_enableCheckbox setState:enabled ? NSOnState : NSOffState];
-    [_statusLabel setStringValue:enabled ? @"MyApp is running and starts when you log in." : @"MyApp is off."];
-    [_intervalPopUp setEnabled:enabled];
+    [_intervalPopUp selectItemAtIndex:(interval >= 3600) ? 3 : (interval >= 300) ? 2 : (interval >= 60) ? 1 : 0];
+    [self updateAgent];
 }
 
 #pragma mark - Actions (each takes effect at once)
 
-- (void)enableChanged:(id)sender {
-    if ([_enableCheckbox state] == NSOnState) [self enableAgent]; else [self disableAgent];
-    [self showAgentState];
-}
-
 - (void)intervalChanged:(id)sender {
-    NSInteger seconds[] = { 60, 300, 3600 };
+    NSInteger seconds[] = { 0, 60, 300, 3600 };
     MyAppSetSetting(@"CheckInterval", @(seconds[[_intervalPopUp indexOfSelectedItem]]));
+    [self updateAgent];
 }
 
 #pragma mark - The background agent
@@ -94,8 +74,25 @@
     return [folder stringByAppendingPathComponent:[MyAppAgentLabel stringByAppendingPathExtension:@"plist"]];
 }
 
-- (BOOL)isAgentEnabled {
+// Whether the settings as they stand give the agent anything to do. Call -updateAgent
+// after every change to a setting this depends on.
+- (BOOL)settingsNeedAgent {
+    return [MyAppSetting(@"CheckInterval") integerValue] > 0;
+}
+
+- (BOOL)isAgentInstalled {
     return [[NSFileManager defaultManager] fileExistsAtPath:[self launchAgentPath]];
+}
+
+// Makes the launchd job match the settings: present and pointing at this copy of the
+// agent when there is work for it, absent when there is none.
+- (void)updateAgent {
+    if (![self settingsNeedAgent]) {
+        [self removeAgent];
+        return;
+    }
+    NSDictionary *job = [NSDictionary dictionaryWithContentsOfFile:[self launchAgentPath]];
+    if (![[job objectForKey:@"ProgramArguments"] isEqual:@[ [self agentExecutablePath] ]]) [self installAgent];
 }
 
 - (void)launchctl:(NSString *)verb {
@@ -110,8 +107,8 @@
 
 // Writes the launchd job with the agent's real location (the pane may be installed
 // for one user or for all) and loads it, which starts the agent now and at each login.
-- (void)enableAgent {
-    if ([self isAgentEnabled]) [self launchctl:@"unload"];
+- (void)installAgent {
+    if ([self isAgentInstalled]) [self launchctl:@"unload"];
     NSDictionary *job = @{ @"Label": MyAppAgentLabel,
                            @"ProgramArguments": @[ [self agentExecutablePath] ],
                            @"RunAtLoad": @YES,
@@ -124,8 +121,8 @@
 }
 
 // Unloading stops the agent (launchd sends it SIGTERM); removing the file keeps it from starting at login.
-- (void)disableAgent {
-    if (![self isAgentEnabled]) return;
+- (void)removeAgent {
+    if (![self isAgentInstalled]) return;
     [self launchctl:@"unload"];
     [[NSFileManager defaultManager] removeItemAtPath:[self launchAgentPath] error:NULL];
 }

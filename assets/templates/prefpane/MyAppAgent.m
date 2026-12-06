@@ -35,8 +35,12 @@ static void MyAppSettingsChanged(CFNotificationCenterRef center, void *observer,
 // Called at launch and whenever the pane changes a setting.
 - (void)readSettings {
     NSTimeInterval interval = [MyAppSetting(@"CheckInterval") doubleValue];
-    if (interval < 60) interval = 60;
     [_timer invalidate];
+    if (interval <= 0) {                // nothing to do: the pane removes the launchd job; leave quietly
+        [NSApp terminate:nil];
+        return;
+    }
+    if (interval < 60) interval = 60;
     _timer = [NSTimer scheduledTimerWithTimeInterval:interval target:self selector:@selector(doWork:) userInfo:nil repeats:YES];
     NSLog(@"MyApp agent: checking every %.0f seconds", interval);
 }

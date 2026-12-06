@@ -35,7 +35,7 @@ Work in this order. The first three steps are design decisions; write them into 
 
 ## Step 1: Is it an app at all, and is it document-based?
 
-**First check that it is an app.** An app has a window the user works in. If the thing only runs in the background and the user's whole interaction is switching it on and changing its settings (remapping keys, syncing a folder, downloading on a schedule), don't build an app: build a background agent and a preference pane for System Preferences. It gets no Dock icon, no menu bar and no window of its own. Follow `references/background-software.md` and the templates in `assets/templates/prefpane/` instead of Steps 2 to 4; Step 5's rules for controls, text and layout still apply to the pane.
+**First check that it is an app.** An app has a window the user works in. If the thing only runs in the background and the user's whole interaction is choosing its settings (remapping keys, syncing a folder, downloading on a schedule), don't build an app: build a background agent and a preference pane for System Preferences. It gets no Dock icon, no menu bar and no window of its own. The pane holds settings only, with no switch for the product and no status of the agent; the agent runs whenever the settings give it something to do. Follow `references/background-software.md` and the templates in `assets/templates/prefpane/` instead of Steps 2 to 4; Step 5's rules for controls, text and layout still apply to the pane.
 
 An app that stays open all day (a mail client, a music player) is still an app.
 
