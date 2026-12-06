@@ -49,7 +49,7 @@ NSTextField *MVKWrappingLabel(NSString *text, CGFloat width) {
     [[field cell] setWraps:YES];
     [[field cell] setLineBreakMode:NSLineBreakByWordWrapping];
     [field setPreferredMaxLayoutWidth:width];
-    [field setSelectable:YES];          // explanatory and error text is worth being able to copy
+    [field setSelectable:YES];          // text of this length is worth being able to copy
     return field;
 }
 

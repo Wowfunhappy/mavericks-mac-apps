@@ -14,7 +14,7 @@
 NSTextField *MVKLabel(NSString *text);             // static text, system font 13
 NSTextField *MVKSmallLabel(NSString *text);        // static text, small system font 11
 NSTextField *MVKHeadingLabel(NSString *text);      // emphasized small system font, for a group of settings
-NSTextField *MVKWrappingLabel(NSString *text, CGFloat width);  // multi-line explanatory text
+NSTextField *MVKWrappingLabel(NSString *text, CGFloat width);  // static text that wraps to several lines
 NSTextField *MVKTextField(NSString *value);        // editable field
 NSSearchField *MVKSearchField(NSString *placeholder);
 

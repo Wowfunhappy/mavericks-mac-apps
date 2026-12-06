@@ -35,6 +35,7 @@ Contents
 
 **Feedback and communication.** Keep people informed, not only when something goes wrong.
 - Acknowledge every action at once, so the user knows the command was received.
+- Feedback is the interface responding: the item highlights, the result appears, a progress bar moves. It is not text describing how the app works or reporting that everything is normal.
 - If a command cannot be carried out, say why, and what can be done instead.
 - Use subtle animation to show what is happening and how things relate: a minimized window slides into the Dock, showing where to find it; a sheet unfurls from its window's title bar; a drawer slides out from under its window.
 - For long operations show progress with a rough estimate ("about a minute remains") or a count of steps ("Copying 30 of 850 files"). After about 2 seconds without response the system shows the spinning wait cursor, and people assume the app has frozen.

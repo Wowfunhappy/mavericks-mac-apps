@@ -144,6 +144,9 @@ Less text is better. Most controls need a label and nothing else; a sentence of 
 - One sentence, about what the setting does for the user. Never describe edge cases, exceptions, timing details, how the feature is implemented, or anything the user will see for themselves the first time they use it. Wrong, under a checkbox that turns on a time limit: "The timer runs only while the window is in front. If you are still typing when time runs out, the app waits for you to finish." If the behavior is right, nobody needs to be told; they find it by using it.
 - Having built a behavior is not a reason to describe it. Care spent on edge cases shows in the app behaving well, not in text.
 - The same goes for instructions and introductions in windows ("Use this window to…", "Select an item to…"), repeated hints, and tooltips that restate a label.
+- Status text is for something the user is waiting on or must deal with: progress ("Checking for new software…"), a failure. Never report that things are normal ("Ready", "Running", "Connected", "Up to date", "Starts when you log in"), and never report on the app's own machinery (processes, helpers, caches, files it keeps).
+- An empty area gets at most a few gray words naming the state, as Mail shows "No Message Selected". No instructions for filling it ("Click + to add your first item").
+- No welcome window, tour or first-run tips. The app opens ready to use.
 - If a control seems to need a paragraph, the control or its label is wrong: rename it, split it, or remove the option.
 - Test for every sentence of static text: what would the user do differently without it? If nothing, delete it.
 

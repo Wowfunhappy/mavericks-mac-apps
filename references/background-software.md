@@ -112,7 +112,7 @@ Facts that differ from building an app:
 | Pane tells the agent a setting changed | `MyAppSetSetting` posts a Darwin notification (`CFNotificationCenterGetDarwinNotifyCenter`); the agent observes it and calls `-readSettings` |
 | The settings call for the agent | `-updateAgent` writes `~/Library/LaunchAgents/<label>.plist` (with the agent's real path, `RunAtLoad`, and `KeepAlive` on crash only) and runs `launchctl load`, which starts it now and at each login |
 | The settings stop calling for it | `-updateAgent` runs `launchctl unload`, then deletes the job file |
-| Agent tells the pane something (live status) | A second Darwin notification in the other direction, observed between `-willSelect` and `-didUnselect`. Darwin notifications carry no data: put the data in the settings domain first. |
+| Agent tells the pane something the user must see there (a key just pressed while assigning it, a problem only the user can fix) | A second Darwin notification in the other direction, observed between `-willSelect` and `-didUnselect`. Darwin notifications carry no data: put the data in the settings domain first. |
 
 ## 7. Installing, testing, troubleshooting
 
